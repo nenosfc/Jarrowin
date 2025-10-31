@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Horror Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Nosifer&family=Special+Elite&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Special Elite', cursive;
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background:
+                    radial-gradient(circle at 20% 50%, rgba(139, 0, 0, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(75, 0, 130, 0.2) 0%, transparent 50%);
+            animation: bloodPulse 3s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes bloodPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.03) 0px,
+                    transparent 1px,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.03) 3px
+            );
+            animation: grain 0.2s steps(10) infinite;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -5%); }
+            20% { transform: translate(-10%, 5%); }
+            30% { transform: translate(5%, -10%); }
+            40% { transform: translate(-5%, 15%); }
+            50% { transform: translate(-10%, 5%); }
+            60% { transform: translate(15%, 0); }
+            70% { transform: translate(0, 10%); }
+            80% { transform: translate(-15%, 0); }
+            90% { transform: translate(10%, 5%); }
+        }
+
+        .container {
+            background: rgba(20, 0, 0, 0.95);
+            padding: 30px 20px;
+            border-radius: 0;
+            box-shadow:
+                    0 0 50px rgba(139, 0, 0, 0.5),
+                    inset 0 0 30px rgba(0, 0, 0, 0.8),
+                    0 0 100px rgba(139, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            border: 3px solid #8B0000;
+            position: relative;
+            z-index: 3;
+            animation: containerBreath 4s ease-in-out infinite;
+        }
+
+        @keyframes containerBreath {
+            0%, 100% {
+                box-shadow:
+                        0 0 50px rgba(139, 0, 0, 0.5),
+                        inset 0 0 30px rgba(0, 0, 0, 0.8),
+                        0 0 100px rgba(139, 0, 0, 0.3);
+            }
+            50% {
+                box-shadow:
+                        0 0 70px rgba(139, 0, 0, 0.8),
+                        inset 0 0 30px rgba(0, 0, 0, 0.8),
+                        0 0 120px rgba(139, 0, 0, 0.5);
+            }
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #8B0000, #4B0082, #8B0000);
+            z-index: -1;
+            filter: blur(10px);
+            opacity: 0.5;
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        h1 {
+            font-family: 'Nosifer', cursive;
+            color: #8B0000;
+            margin-bottom: 30px;
+            font-size: clamp(28px, 6vw, 42px);
+            text-shadow:
+                    0 0 10px #FF0000,
+                    0 0 20px #FF0000,
+                    0 0 30px #8B0000,
+                    2px 2px 5px #000;
+            animation: titleFlicker 3s ease-in-out infinite;
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        @keyframes titleFlicker {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #FF0000, 0 0 20px #FF0000, 0 0 30px #8B0000, 2px 2px 5px #000; }
+            50% { opacity: 0.8; text-shadow: 0 0 5px #FF0000, 0 0 10px #FF0000, 0 0 15px #8B0000, 2px 2px 5px #000; }
+        }
+
+        .skull {
+            font-size: clamp(40px, 10vw, 60px);
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #B22222;
+            font-weight: bold;
+            font-size: clamp(14px, 4vw, 16px);
+            text-shadow: 0 0 5px #8B0000;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #8B0000;
+            border-radius: 5px;
+            font-size: clamp(14px, 4vw, 16px);
+            color: #FF6347;
+            font-family: 'Special Elite', cursive;
+            transition: all 0.3s;
+            box-shadow: inset 0 0 10px rgba(139, 0, 0, 0.5);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #FF0000;
+            box-shadow:
+                    0 0 10px #FF0000,
+                    inset 0 0 10px rgba(255, 0, 0, 0.3);
+            background: rgba(20, 0, 0, 0.9);
+        }
+
+        input::placeholder {
+            color: #8B0000;
+            opacity: 0.7;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #8B0000 0%, #4B0082 100%);
+            color: #FFF;
+            border: 3px solid #8B0000;
+            border-radius: 5px;
+            font-size: clamp(16px, 4vw, 20px);
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            font-family: 'Creepster', cursive;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px #000;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 0, 0, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 0, 0, 0.8);
+            border-color: #FF0000;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .game-area {
+            display: none;
+        }
+
+        .counter-display {
+            font-size: clamp(80px, 20vw, 150px);
+            font-weight: bold;
+            color: #FF0000;
+            margin: 30px 0;
+            text-shadow:
+                    0 0 20px #FF0000,
+                    0 0 40px #FF0000,
+                    0 0 60px #8B0000,
+                    0 0 80px #8B0000;
+            font-family: 'Nosifer', cursive;
+            animation: counterPulse 0.5s ease-in-out infinite;
+            line-height: 1;
+        }
+
+        @keyframes counterPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .instructions {
+            color: #B22222;
+            margin-bottom: 25px;
+            font-size: clamp(14px, 4vw, 16px);
+            text-shadow: 0 0 5px #000;
+            animation: instructionsBlink 2s ease-in-out infinite;
+            line-height: 1.4;
+        }
+
+        @keyframes instructionsBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .scare-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            animation: scareShake 0.1s infinite;
+        }
+
+        .scare-overlay.active {
+            display: flex;
+        }
+
+        @keyframes scareShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-2px, -2px) rotate(-0.5deg); }
+            20% { transform: translate(2px, 2px) rotate(0.5deg); }
+            30% { transform: translate(-2px, 2px) rotate(-0.5deg); }
+            40% { transform: translate(2px, -2px) rotate(0.5deg); }
+            50% { transform: translate(-2px, -2px) rotate(-0.5deg); }
+            60% { transform: translate(2px, 2px) rotate(0.5deg); }
+            70% { transform: translate(-2px, 2px) rotate(-0.5deg); }
+            80% { transform: translate(2px, -2px) rotate(0.5deg); }
+            90% { transform: translate(-2px, -2px) rotate(-0.5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        .scare-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            animation: scarePulse 0.2s infinite, scareZoom 0.5s ease-out;
+            filter: brightness(1.3) contrast(1.5) saturate(1.2);
+        }
+
+        @keyframes scarePulse {
+            0%, 100% { transform: scale(1); filter: brightness(1.3) contrast(1.5) saturate(1.2); }
+            50% { transform: scale(1.05); filter: brightness(1.5) contrast(1.7) saturate(1.5); }
+        }
+
+        @keyframes scareZoom {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .scare-text {
+            color: #FF0000;
+            font-size: clamp(40px, 10vw, 70px);
+            font-weight: bold;
+            text-shadow:
+                    0 0 20px #FF0000,
+                    0 0 40px #FF0000,
+                    0 0 60px #FF0000,
+                    5px 5px 10px #000;
+            margin-top: 20px;
+            font-family: 'Nosifer', cursive;
+            animation: scareTextPulse 0.3s infinite;
+            letter-spacing: 5px;
+            text-align: center;
+            line-height: 1.2;
+            position: relative;
+            z-index: 2;
+        }
+
+        .scare-text.invalid-password {
+            font-size: clamp(30px, 8vw, 50px); /* Tamaño un poco más pequeño para mensajes largos */
+        }
+
+        @keyframes scareTextPulse {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            50% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        .scare-message {
+            color: #FFF;
+            font-size: clamp(18px, 5vw, 28px);
+            margin-top: 15px;
+            text-shadow: 0 0 10px #FF0000, 3px 3px 6px #000;
+            font-family: 'Creepster', cursive;
+            animation: messageFlicker 0.5s infinite;
+            letter-spacing: 3px;
+            text-align: center;
+            line-height: 1.3;
+            position: relative;
+            z-index: 2;
+        }
+
+        .close-btn {
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: #8B0000;
+            color: #FFF;
+            border: 3px solid #FF0000;
+            border-radius: 5px;
+            font-size: clamp(16px, 4vw, 20px);
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Creepster', cursive;
+            text-shadow: 2px 2px 4px #000;
+            box-shadow: 0 0 20px #FF0000;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .close-btn:hover {
+            background: #FF0000;
+            box-shadow: 0 0 30px #FF0000;
+            transform: scale(1.05);
+        }
+
+        .blood-drip {
+            position: absolute;
+            width: 2px;
+            height: 0;
+            background: #8B0000;
+            top: 0;
+            animation: drip 3s ease-in infinite;
+        }
+
+        @keyframes drip {
+            0% { height: 0; top: 0; opacity: 1; }
+            50% { height: 100px; opacity: 0.8; }
+            100% { height: 150px; top: 100%; opacity: 0; }
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            font-size: clamp(12px, 3vw, 14px);
+            text-shadow: 0 0 3px #000;
+        }
+
+        .weak {
+            color: #FF0000;
+        }
+
+        .medium {
+            color: #FFA500;
+        }
+
+        .strong {
+            color: #00FF00;
+        }
+
+        .password-type {
+            margin-top: 5px;
+            font-size: clamp(12px, 3vw, 14px);
+            color: #B22222;
+            text-shadow: 0 0 3px #000;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                margin-bottom: 20px;
+            }
+
+            .input-group {
+                margin-bottom: 15px;
+            }
+
+            .counter-display {
+                margin: 20px 0;
+            }
+
+            .scare-text {
+                margin-top: 15px;
+            }
+
+            .scare-message {
+                margin-top: 10px;
+            }
+
+            .close-btn {
+                margin-top: 20px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 600px;
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="vignette"></div>
+<div class="noise"></div>
+
+<div class="container">
+    <div id="loginArea">
+        <div class="skull">💀</div>
+        <h1>THE HORROR GAME</h1>
+        <div class="input-group">
+            <label>🩸 USUARIO:</label>
+            <input type="text" id="username" placeholder="Ingresa tu usuario...">
+        </div>
+        <div class="input-group">
+            <label>🔪 CONTRASEÑA:</label>
+            <input type="password" id="password" placeholder="Ingresa tu contraseña...">
+            <div id="password-strength" class="password-strength"></div>
+            <div id="password-type" class="password-type"></div>
+        </div>
+        <button onclick="login()">⚰️ ENTRAR AL JUEGO ⚰️</button>
+    </div>
+
+    <div class="game-area" id="gameArea">
+        <h1>DETÉN EL CONTADOR</h1>
+        <p class="instructions">⚠️ El contador está corriendo... ¡Detenlo en 10 si te atreves! ⚠️</p>
+        <div class="counter-display" id="counter">0</div>
+        <button onclick="stopCounter()">🛑 DETENER 🛑</button>
+    </div>
+</div>
+
+<div class="scare-overlay" id="scareOverlay">
+    <img class="scare-image" id="scareImage" src="" alt="Susto">
+    <div class="scare-text" id="scareText"></div>
+    <div class="scare-message" id="scareMessage"></div>
+    <button class="close-btn" onclick="closeScare()">CERRAR</button>
+</div>
+
+<script>
+
+    console.log("terror123")
+
+    let counterValue = 0;
+    let counterInterval = null;
+    let counterStopped = false;
+    // Variable global para mantener la referencia al audio que se está reproduciendo
+    let currentScreamAudio = null;
+
+    // IMAGEN CORREGIDA: Usando la ruta relativa "imagen.png" para la contraseña inválida
+    const scaryImages = {
+        weakPassword: "https://i.pinimg.com/1200x/88/bc/ac/88bcacda911fac49c0ef82e274e1f582.jpg",
+        invalidPassword: "./imagen.png", // <--- RUTA LOCAL DE LA IMAGEN
+        gameOver: "https://images.steamusercontent.com/ugc/541895114146917959/0401863718C70373FAC6579A8ACA70C9F2C11562/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false"
+    };
+
+    // Contraseña válida
+    const validPassword = "terror123";
+
+    // Crear gotas de sangre aleatorias
+    function createBloodDrips() {
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                const drip = document.createElement('div');
+                drip.className = 'blood-drip';
+                drip.style.left = Math.random() * 100 + '%';
+                drip.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(drip);
+                setTimeout(() => drip.remove(), 3000);
+            }, i * 600);
+        }
+    }
+
+    setInterval(createBloodDrips, 5000);
+
+    // Verificar fortaleza de contraseña en tiempo real
+    document.getElementById('password').addEventListener('input', function() {
+        const password = this.value;
+        const strengthDisplay = document.getElementById('password-strength');
+        const typeDisplay = document.getElementById('password-type');
+
+        if (password.length === 0) {
+            strengthDisplay.textContent = '';
+            typeDisplay.textContent = '';
+            return;
+        }
+
+        let strength = '';
+        let strengthClass = '';
+        let type = '';
+
+        // Verificar si es la contraseña válida
+        if (password === validPassword) {
+            strength = 'Contraseña VÁLIDA';
+            strengthClass = 'strong';
+            type = '🔮 Contraseña correcta - Acceso permitido';
+        }
+        // Contraseña débil
+        else if (password.length < 6) {
+            strength = 'Contraseña débil';
+            strengthClass = 'weak';
+            type = '💀 La contraseña es demasiado corta';
+        }
+        // Contraseña media
+        else if (password.length < 8) {
+            strength = 'Contraseña media';
+            strengthClass = 'medium';
+            type = '⚠️ Contraseña aceptable pero no válida';
+        }
+        // Contraseña fuerte pero no válida
+        else {
+            strength = 'Contraseña fuerte';
+            strengthClass = 'strong';
+            type = '🔒 Contraseña segura pero incorrecta';
+        }
+
+        strengthDisplay.textContent = strength;
+        strengthDisplay.className = 'password-strength ' + strengthClass;
+        typeDisplay.textContent = type;
+    });
+
+    function playScreamSound(type) {
+        // Usar gritos de miedo reales
+        let screamUrl;
+
+        if (type === 'invalid') {
+            // Grito de terror intenso
+            screamUrl = 'https://www.myinstants.com/media/sounds/woman-scream.mp3';
+        } else {
+            // Grito de miedo normal
+            screamUrl = 'https://www.myinstants.com/media/sounds/scream-1.mp3';
+        }
+
+        const audio = new Audio(screamUrl);
+        audio.volume = type === 'invalid' ? 1.0 : 0.8;
+        audio.loop = false; // Asegurarse de que NO se repita
+
+        audio.play().catch(error => {
+            console.log('Error al reproducir el sonido:', error);
+            // Fallback: usar sonido sintético si falla
+            playFallbackScream(type);
+        });
+
+        // Guardamos la referencia para poder detenerlo más tarde
+        currentScreamAudio = audio;
+
+        // Retornar el objeto audio para poder detenerlo si es necesario
+        return audio;
+    }
+
+    // Sonido de respaldo por si los URLs no funcionan
+    function playFallbackScream(type) {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        const createScream = (freq, waveType, startTime, duration, volume = 0.5) => {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            const filter = audioContext.createBiquadFilter();
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioContext.destination);
+
+            osc.frequency.value = freq;
+            osc.type = waveType;
+
+            filter.type = 'bandpass';
+            filter.frequency.value = freq * 2.5;
+            filter.Q.value = 8;
+
+            osc.frequency.setValueAtTime(freq, audioContext.currentTime + startTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 2.5, audioContext.currentTime + startTime + duration * 0.15);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.5, audioContext.currentTime + startTime + duration * 0.4);
+            osc.frequency.exponentialRampToValueAtTime(freq * 3, audioContext.currentTime + startTime + duration * 0.6);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.7, audioContext.currentTime + startTime + duration * 0.85);
+            osc.frequency.exponentialRampToValueAtTime(freq * 2, audioContext.currentTime + startTime + duration);
+
+            gain.gain.setValueAtTime(0, audioContext.currentTime + startTime);
+            gain.gain.linearRampToValueAtTime(volume, audioContext.currentTime + startTime + 0.01);
+            gain.gain.setValueAtTime(volume, audioContext.currentTime + startTime + duration * 0.5);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + startTime + duration);
+
+            osc.start(audioContext.currentTime + startTime);
+            osc.stop(audioContext.currentTime + startTime + duration);
+        };
+
+        if (type === 'invalid') {
+            createScream(900, 'sawtooth', 0, 1.2, 1.0);
+            createScream(1400, 'square', 0.02, 1.15, 0.85);
+            createScream(700, 'sawtooth', 0.05, 1.3, 0.9);
+            createScream(1800, 'triangle', 0.08, 1.0, 0.7);
+            createScream(1100, 'sawtooth', 0.6, 1.4, 0.95);
+            createScream(1600, 'square', 0.65, 1.3, 0.8);
+            createScream(800, 'sawtooth', 0.7, 1.2, 0.85);
+            createScream(1300, 'square', 1.3, 1.0, 0.9);
+            createScream(950, 'sawtooth', 1.35, 0.9, 0.75);
+            createScream(2000, 'triangle', 1.4, 0.8, 0.65);
+        } else {
+            createScream(850, 'sawtooth', 0, 1.5, 0.85);
+            createScream(1300, 'square', 0.05, 1.4, 0.7);
+            createScream(600, 'triangle', 0.1, 1.3, 0.75);
+            createScream(1600, 'sawtooth', 0.15, 1.2, 0.6);
+            createScream(1000, 'square', 0.8, 1.0, 0.8);
+            createScream(1400, 'sawtooth', 0.85, 0.9, 0.65);
+        }
+
+        const noise = audioContext.createBufferSource();
+        const noiseDuration = type === 'invalid' ? 2.5 : 2.0;
+        const noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * noiseDuration, audioContext.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+
+        for (let i = 0; i < noiseBuffer.length; i++) {
+            output[i] = (Math.random() * 2 - 1) * 0.8;
+        }
+        noise.buffer = noiseBuffer;
+
+        const noiseFilter = audioContext.createBiquadFilter();
+        noiseFilter.type = 'highpass';
+        noiseFilter.frequency.value = 800;
+
+        const noiseGain = audioContext.createGain();
+        const noiseVolume = type === 'invalid' ? 0.6 : 0.4;
+        noiseGain.gain.setValueAtTime(0, audioContext.currentTime);
+        noiseGain.gain.linearRampToValueAtTime(noiseVolume, audioContext.currentTime + 0.1);
+        noiseGain.gain.setValueAtTime(noiseVolume, audioContext.currentTime + noiseDuration * 0.7);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + noiseDuration);
+
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(audioContext.destination);
+
+        noise.start();
+        noise.stop(audioContext.currentTime + noiseDuration);
+
+        const subBass = audioContext.createOscillator();
+        const subGain = audioContext.createGain();
+
+        subBass.connect(subGain);
+        subGain.connect(audioContext.destination);
+
+        subBass.frequency.value = type === 'invalid' ? 60 : 80;
+        subBass.type = 'sine';
+
+        const subVolume = type === 'invalid' ? 0.7 : 0.5;
+        subGain.gain.setValueAtTime(0, audioContext.currentTime);
+        subGain.gain.linearRampToValueAtTime(subVolume, audioContext.currentTime + 0.05);
+        subGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + (type === 'invalid' ? 2.5 : 2.0));
+
+        subBass.start(audioContext.currentTime);
+        subBass.stop(audioContext.currentTime + (type === 'invalid' ? 2.5 : 2.0));
+    }
+
+    function showScare(imageUrl, title, message, soundType) {
+        // PRIMERO: Reproducir el grito y guardar la referencia
+        playScreamSound(soundType);
+
+        const scareText = document.getElementById('scareText');
+
+        // Aplica una clase diferente si es el susto de contraseña inválida
+        if (title === '¡ACCESO DENEGADO!') {
+            scareText.classList.add('invalid-password');
+        } else {
+            scareText.classList.remove('invalid-password');
+        }
+
+        // DESPUÉS: Mostrar la imagen con más delay (400ms)
+        setTimeout(() => {
+            const overlay = document.getElementById('scareOverlay');
+            const scareMessage = document.getElementById('scareMessage');
+            const scareImage = document.getElementById('scareImage');
+
+            scareText.textContent = title;
+            scareMessage.textContent = message;
+            scareImage.src = imageUrl;
+            overlay.classList.add('active');
+        }, 400);
+    }
+
+    function closeScare() {
+        document.getElementById('scareOverlay').classList.remove('active');
+
+        // Detener y resetear el audio del grito
+        if (currentScreamAudio) {
+            currentScreamAudio.pause();
+            currentScreamAudio.currentTime = 0;
+            currentScreamAudio = null;
+        }
+
+        // Ocultar la capa de susto y volver al login/juego si es necesario
+        // En este contexto, solo necesitamos ocultar y la función login/stopCounter maneja la transición.
+    }
+
+    function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        if (!username || !password) {
+            alert('⚠️ Por favor, completa todos los campos ⚠️');
+            return;
+        }
+
+        // Verificar contraseña válida
+        if (password === validPassword) {
+            document.getElementById('loginArea').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+            startCounter();
+            return;
+        }
+
+        let scareTitle;
+        let scareMessage;
+        let autoCloseTime;
+        let imageUrl;
+        let soundType = 'normal'; // Por defecto
+
+        if (password.length < 6) {
+            // Contraseña débil
+            scareTitle = '¡CONTRASEÑA DÉBIL!';
+            scareMessage = 'Tu contraseña es demasiado corta. ¡No estás seguro!';
+            imageUrl = scaryImages.weakPassword;
+            autoCloseTime = 3000;
+        }
+        else {
+            // Contraseña fuerte pero INCORRECTA (AQUÍ USAMOS TU IMAGEN LOCAL)
+            scareTitle = '¡ACCESO DENEGADO!';
+            scareMessage = `Contraseña incorrecta. El sistema está comprometido. La llave es: ${validPassword}`;
+            imageUrl = scaryImages.invalidPassword; // <--- USANDO imagen.png
+            autoCloseTime = 5000;
+            soundType = 'invalid'; // Grito más intenso
+        }
+
+        // Mostrar el susto
+        showScare(imageUrl, scareTitle, scareMessage, soundType);
+
+        // Después de autoCloseTime segundos, cerrar el susto y volver al login.
+        setTimeout(() => {
+            closeScare();
+            // Asegurarse de que el usuario regrese al login
+            setTimeout(() => {
+                document.getElementById('gameArea').style.display = 'none';
+                document.getElementById('loginArea').style.display = 'block';
+            }, 500);
+        }, autoCloseTime);
+    }
+
+    function startCounter() {
+        counterValue = 0;
+        counterStopped = false;
+        document.getElementById('counter').textContent = counterValue;
+
+        counterInterval = setInterval(() => {
+            counterValue++;
+            document.getElementById('counter').textContent = counterValue;
+
+            if (counterValue >= 20) {
+                clearInterval(counterInterval);
+                showScare(scaryImages.gameOver, '¡DEMASIADO TARDE!', 'El contador ha llegado demasiado lejos', 'normal');
+                setTimeout(() => {
+                    document.getElementById('gameArea').style.display = 'none';
+                    document.getElementById('loginArea').style.display = 'block';
+                }, 3000);
+            }
+        }, 200);
+    }
+
+    function stopCounter() {
+        if (counterStopped) return;
+
+        clearInterval(counterInterval);
+        counterStopped = true;
+
+        if (counterValue === 10) {
+            alert('¡Felicidades! ¡Detuviste el contador exactamente en 10!');
+            setTimeout(() => {
+                document.getElementById('gameArea').style.display = 'none';
+                document.getElementById('loginArea').style.display = 'block';
+            }, 2000);
+        } else {
+            showScare(scaryImages.gameOver, '¡FALLASTE!', `Detuviste el contador en ${counterValue}, no en 10`, 'normal');
+            setTimeout(() => {
+                document.getElementById('gameArea').style.display = 'none';
+                document.getElementById('loginArea').style.display = 'block';
+            }, 3000);
+        }
+    }
+</script>
+</body>
+</html>
